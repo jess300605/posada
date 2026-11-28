@@ -7,16 +7,16 @@ import { ArrowDown, ArrowRight, ArrowUpRight, Coffee, Heart, Menu, ShieldCheck, 
 import { heroImages, recommendations, reviews, rooms } from "@/lib/data";
 
 const wa = "https://wa.me/50370000000?text=Hola%2C%20quisiera%20consultar%20una%20estad%C3%ADa";
-const navLinks = [["Inicio", "#inicio"], ["Habitaciones", "#habitaciones"], ["Galería", "#galeria"], ["Ubicación", "#ubicacion"], ["Políticas", "#politicas"], ["Contacto", "#contacto"]];
+const navLinks = [["Inicio", "/#inicio"], ["Habitaciones", "/#habitaciones"], ["Galería", "/galeria"], ["Ubicación", "/#ubicacion"], ["Políticas", "/#politicas"], ["Contacto", "/#contacto"]];
 
 export function SiteHeader() {
   const [open, setOpen] = useState(false);
   return <header className="site-header"><div className="header-inner">
     <Link href="/" className="brand" aria-label="Posada El Hojuiste, inicio"><span className="brand-mark">h.</span><span>Posada <em>El Hojuiste</em></span></Link>
     <nav className="desktop-nav" aria-label="Navegación principal">{navLinks.map(([label, href]) => <a key={label} href={href}>{label}</a>)}</nav>
-    <a className="header-cta" href="#reservar">Reserva tu estadía <ArrowUpRight size={15}/></a>
+    <a className="header-cta" href="/#reservar">Reserva tu estadía <ArrowUpRight size={15}/></a>
     <button className="mobile-menu" aria-label={open ? "Cerrar menú" : "Abrir menú"} aria-expanded={open} onClick={() => setOpen(!open)}>{open ? <X/> : <Menu/>}</button>
-  </div>{open && <nav className="mobile-nav" aria-label="Navegación móvil">{navLinks.map(([label, href]) => <a key={label} href={href} onClick={() => setOpen(false)}>{label}</a>)}<a className="mobile-book" href="#reservar" onClick={() => setOpen(false)}>Reserva tu estadía</a></nav>}</header>;
+  </div>{open && <nav className="mobile-nav" aria-label="Navegación móvil">{navLinks.map(([label, href]) => <a key={label} href={href} onClick={() => setOpen(false)}>{label}</a>)}<a className="mobile-book" href="/#reservar" onClick={() => setOpen(false)}>Reserva tu estadía</a></nav>}</header>;
 }
 
 function ReservationForm() {
