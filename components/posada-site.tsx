@@ -32,7 +32,7 @@ function ReservationForm() {
 
 export function Hero() {
   const [active, setActive] = useState(0);
-  return <section className="hero" id="inicio"><div className="hero-image" style={{ backgroundImage: `linear-gradient(90deg, rgba(23,39,28,.55), rgba(23,39,28,.06)), url('${heroImages[active]}')` }} role="img" aria-label="Posada boutique rodeada de jardines tropicales" />
+  return <section className="hero" id="inicio"><Image className="hero-image" src={heroImages[active]} alt="Posada boutique rodeada de jardines tropicales" fill priority sizes="100vw"/><div className="hero-overlay" aria-hidden="true"/>
     <div className="hero-copy"><span className="hero-kicker"><span/> UN REFUGIO EN EL CORAZÓN DE EL SALVADOR</span><h1>El tiempo<br/>aquí <em>florece.</em></h1><p>Una posada íntima entre jardines, café recién hecho y la calidez de sentirte en casa.</p><a className="hero-link" href="#habitaciones">Descubre la posada <ArrowDown size={15}/></a><div className="hero-dots" aria-label="Cambiar fotografía">{heroImages.map((_, i) => <button key={i} aria-label={`Ver fotografía ${i + 1}`} aria-pressed={active === i} onClick={() => setActive(i)}/>)}</div></div>
     <ReservationForm/><span className="hero-caption">01 — Un rincón para volver a ti</span>
   </section>;
@@ -48,7 +48,7 @@ export function RoomsSection() {
 }
 
 export function LocalSection() {
-  return <section className="local-section" id="ubicacion"><div className="local-image"><Image src="https://images.unsplash.com/photo-1470252649378-9c29740c9fa8?auto=format&fit=crop&w=1400&q=85" alt="Paisaje montañoso al amanecer en El Salvador" fill sizes="(max-width: 760px) 100vw, 50vw" loading="lazy"/><div className="image-stamp">CERCA, AUTÉNTICO<br/><strong>SIEMPRE LOCAL</strong></div></div><div className="local-copy"><span className="eyebrow">El Salvador, sin prisa</span><h2>Vive como<br/><em>un local.</em></h2><p>Los mejores recuerdos empiezan con una buena recomendación. Estos son algunos de nuestros lugares favoritos.</p><div className="recommendations">{recommendations.map(item => <article className="recommendation" key={item.title}><span className="recommendation-number">{item.icon}</span><div><span>{item.type}</span><h3>{item.title}</h3><p>{item.detail}</p></div><ArrowUpRight size={17}/></article>)}</div><a href="#ubicacion" className="text-link">Conoce nuestros alrededores <ArrowRight size={15}/></a></div></section>;
+  return <section className="local-section" id="ubicacion"><div className="local-image"><Image src="/images/paisaje-salvador.png" alt="Paisaje montañoso al amanecer en El Salvador" fill sizes="(max-width: 760px) 100vw, 50vw" loading="lazy"/><div className="image-stamp">CERCA, AUTÉNTICO<br/><strong>SIEMPRE LOCAL</strong></div></div><div className="local-copy"><span className="eyebrow">El Salvador, sin prisa</span><h2>Vive como<br/><em>un local.</em></h2><p>Los mejores recuerdos empiezan con una buena recomendación. Estos son algunos de nuestros lugares favoritos.</p><div className="recommendations">{recommendations.map(item => <article className="recommendation" key={item.title}><span className="recommendation-number">{item.icon}</span><div><span>{item.type}</span><h3>{item.title}</h3><p>{item.detail}</p></div><ArrowUpRight size={17}/></article>)}</div><a href="#ubicacion" className="text-link">Conoce nuestros alrededores <ArrowRight size={15}/></a></div></section>;
 }
 
 export function ReviewsSection() {
