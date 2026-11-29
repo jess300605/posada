@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { ArrowLeft, ArrowRight, BriefcaseBusiness, CarFront, ChefHat, ShowerHead, Snowflake, Wifi } from "lucide-react";
+import { ArrowLeft, ArrowRight, ShowerHead, Snowflake, Sofa, Wifi } from "lucide-react";
 import { rooms } from "@/lib/data";
 import { AvailabilityCalendar } from "@/components/availability-calendar";
 import { SiteFooter, SiteHeader } from "@/components/posada-site";
@@ -15,7 +15,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   return { title: room ? `${room.name} | Posada El Hojuiste` : "Habitación | Posada El Hojuiste", description: room?.description };
 }
 
-const amenityIcons = [Wifi, Snowflake, ChefHat, BriefcaseBusiness, CarFront, ShowerHead];
+const amenityIcons = [Wifi, Snowflake, Sofa, ShowerHead];
 
 export default async function RoomPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
