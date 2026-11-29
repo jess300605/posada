@@ -127,7 +127,7 @@ export function BookingConfirmation({ id }: { id: string | null }) {
         )}
 
         {processing && <div className="confirmation-wait-card"><Clock3 size={19} /><p>{isLoading ? "Conectando con el estado de tu reserva…" : "La consulta se actualiza cada pocos segundos. Puedes dejar esta pestaña abierta."}</p></div>}
-        {failed && <div className="confirmation-failed-card"><p>El formulario no procesa pagos. Si necesitas ayuda, escríbenos antes de volver a enviar tu solicitud.</p><a href="mailto:reservas@posadaelhojuiste.com?subject=Ayuda%20con%20mi%20solicitud">Escribir a reservas@posadaelhojuiste.com</a></div>}
+        {failed && <div className="confirmation-failed-card"><p>El formulario no procesa pagos. Si necesitas ayuda, escríbenos antes de volver a enviar tu solicitud.</p><a href="mailto:posadahojuiste@gmail.com?subject=Ayuda%20con%20mi%20solicitud">Escribir a posadahojuiste@gmail.com</a></div>}
         <div className="confirmation-footer-links"><Link href="/ubicacion"><MapPin size={14} /> Cómo llegar</Link><Link href="/contacto">Contactar a la posada</Link><span>{data?.status === "confirmed" ? <><Check size={14} /> Detalles listos para guardar</> : null}</span></div>
       </div>
     </main>

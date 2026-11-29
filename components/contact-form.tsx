@@ -23,7 +23,7 @@ export function ContactForm() {
     const subject = encodeURIComponent(`Consulta de ${values.name}`);
     const body = encodeURIComponent(`Nombre: ${values.name}\nCorreo: ${values.email}\nTeléfono: ${values.phone}\n\nMensaje:\n${values.message}`);
     setNotice("Se abrirá tu aplicación de correo para que revises y envíes la consulta.");
-    window.location.assign(`mailto:reservas@posadaelhojuiste.com?subject=${subject}&body=${body}`);
+    window.location.assign(`mailto:posadahojuiste@gmail.com?subject=${subject}&body=${body}`);
   }
 
   return <form className="contact-form" onSubmit={handleSubmit(onSubmit)} noValidate>

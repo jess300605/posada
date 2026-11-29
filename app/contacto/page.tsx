@@ -19,7 +19,7 @@ export default function ContactPage() {
       <ContactForm />
       <aside className="contact-sidebar" aria-label="Otras formas de contacto">
         <span className="eyebrow">También puedes</span><h2>Hablar con <em>nosotros.</em></h2>
-        <a className="contact-method" href="mailto:reservas@posadaelhojuiste.com"><span><Mail size={17} /></span><div><small>Correo de reservas</small><strong>reservas@posadaelhojuiste.com</strong></div><ArrowUpRight size={15} /></a>
+        <a className="contact-method" href="mailto:posadahojuiste@gmail.com"><span><Mail size={17} /></span><div><small>Correo de reservas</small><strong>posadahojuiste@gmail.com</strong></div><ArrowUpRight size={15} /></a>
         <a className="contact-method" href="tel:+50370000000"><span><Phone size={17} /></span><div><small>Teléfono / WhatsApp</small><strong>+503 7000 0000</strong></div><ArrowUpRight size={15} /></a>
         <a className="contact-whatsapp" href={whatsappUrl} target="_blank" rel="noreferrer"><MessageCircle size={17} /> Abrir WhatsApp <ArrowUpRight size={15} /></a>
         <p className="contact-response-note">Al usar WhatsApp, el mensaje se abrirá en la aplicación para que puedas revisarlo antes de enviarlo.</p>
