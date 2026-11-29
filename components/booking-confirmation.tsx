@@ -90,8 +90,8 @@ export function BookingConfirmation({ id }: { id: string | null }) {
         <section className={`confirmation-status ${confirmed ? "is-confirmed" : failed ? "is-failed" : "is-processing"}`} aria-live="polite" aria-atomic="true">
           {processing ? <span className="confirmation-status-icon"><LoaderCircle className="confirmation-spinner" size={27} /></span> : confirmed ? <span className="confirmation-status-icon"><CircleCheck size={29} /></span> : <span className="confirmation-status-icon"><CircleX size={29} /></span>}
           <span className="eyebrow">Reserva directa</span>
-          <h1>{processing ? "Procesando tu pago…" : confirmed ? "Reserva confirmada" : "No pudimos confirmar tu pago"}</h1>
-          <p>{processing ? "Estamos revisando el estado de tu solicitud. Esta página se actualizará automáticamente." : confirmed ? "Tu estadía está lista. Guarda los detalles y escríbenos si necesitas ayuda." : "No encontramos una confirmación para esta solicitud. Contáctanos para revisar el estado antes de volver a reservar."}</p>
+          <h1>{processing ? "Registrando tu solicitud…" : confirmed ? "Solicitud recibida" : "No pudimos registrar tu solicitud"}</h1>
+          <p>{processing ? "Estamos guardando los datos de tu solicitud. La disponibilidad y la confirmación final deben coordinarse con el equipo de la posada." : confirmed ? "Recibimos los detalles de tu solicitud. Contacta a la posada para confirmar disponibilidad y coordinar el pago acordado." : "No encontramos la solicitud. Contáctanos para revisar el estado antes de volver a enviarla."}</p>
         </section>
 
         <div className="confirmation-demo-note" role="note">Demostración: todavía no se procesa ni verifica ningún pago real.</div>
@@ -110,7 +110,7 @@ export function BookingConfirmation({ id }: { id: string | null }) {
                 <div><span>Limpieza</span><strong>{currency.format(data.price.cleaningFee)}</strong></div>
                 <div><span>IVA (13%)</span><strong>{currency.format(data.price.iva)}</strong></div>
                 <div><span>Contribución de turismo (5%)</span><strong>{currency.format(data.price.tourismContribution)}</strong></div>
-                <div className="confirmation-total"><span>Total pagado</span><strong>{currency.format(data.price.total)}</strong></div>
+                <div className="confirmation-total"><span>Total estimado</span><strong>{currency.format(data.price.total)}</strong></div>
               </div>
               <div className="confirmation-calendar-actions">
                 <a className="confirmation-button confirmation-button-primary" href={googleUrl} target="_blank" rel="noreferrer"><CalendarDays size={16} /> Agregar a Google Calendar</a>
@@ -127,7 +127,7 @@ export function BookingConfirmation({ id }: { id: string | null }) {
         )}
 
         {processing && <div className="confirmation-wait-card"><Clock3 size={19} /><p>{isLoading ? "Conectando con el estado de tu reserva…" : "La consulta se actualiza cada pocos segundos. Puedes dejar esta pestaña abierta."}</p></div>}
-        {failed && <div className="confirmation-failed-card"><p>Si ya recibiste una notificación de tu banco, no intentes pagar de nuevo hasta que nuestro equipo confirme la reserva.</p><a href="mailto:reservas@posadaelhojuiste.com?subject=Ayuda%20con%20mi%20reserva">Escribir a reservas@posadaelhojuiste.com</a></div>}
+        {failed && <div className="confirmation-failed-card"><p>El formulario no procesa pagos. Si necesitas ayuda, escríbenos antes de volver a enviar tu solicitud.</p><a href="mailto:reservas@posadaelhojuiste.com?subject=Ayuda%20con%20mi%20solicitud">Escribir a reservas@posadaelhojuiste.com</a></div>}
         <div className="confirmation-footer-links"><Link href="/ubicacion"><MapPin size={14} /> Cómo llegar</Link><Link href="/contacto">Contactar a la posada</Link><span>{data?.status === "confirmed" ? <><Check size={14} /> Detalles listos para guardar</> : null}</span></div>
       </div>
     </main>

@@ -38,6 +38,17 @@ export function Hero() {
   </section>;
 }
 
+export function AboutSection() {
+  return <section className="about-section" aria-labelledby="about-heading">
+    <div className="about-photo"><Image src="/images/posada-jardin.png" alt="Jardín tranquilo de Posada El Hojuiste en Suchitoto" fill sizes="(max-width: 760px) 100vw, 50vw" loading="lazy" /></div>
+    <div className="about-copy"><span className="eyebrow">Quiénes somos</span><h2 id="about-heading">Un refugio privado en el corazón de <em>Suchitoto.</em></h2>
+      <p>Somos una posada privada nacida del deseo de ofrecer un espacio donde el tiempo parece detenerse. Más que un alojamiento, nuestra casa es un santuario de descanso, privacidad y calidez local para conectar con la esencia cultural y natural de la región.</p>
+      <p>Con un número limitado de habitaciones, cuidamos cada detalle y ofrecemos atención personalizada. La arquitectura tradicional convive con comodidades esenciales, como internet de alta velocidad y rincones pensados para leer y descansar.</p>
+      <p>Ya sea una escapada de fin de semana, unos días de trabajo remoto o una pausa para explorar los alrededores, te recibimos para que te sientas genuinamente en casa.</p>
+    </div>
+  </section>;
+}
+
 export function Benefits() {
   const items = [[<Heart key="i"/>, "Dos apartamentos", "privados"], [<Sparkles key="i"/>, "Aire", "acondicionado"], [<ShieldCheck key="i"/>, "Baño", "privado"], [<Heart key="i"/>, "Área", "común"]];
   return <section className="benefits" aria-label="Beneficios de reservar directamente">{items.map(([icon, a, b]) => <div className="benefit" key={String(a)}><span className="benefit-icon">{icon}</span><span>{a}<br/><strong>{b}</strong></span></div>)}</section>;
