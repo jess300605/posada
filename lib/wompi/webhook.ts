@@ -24,12 +24,35 @@ export type StoredBooking = {
 
 export type EmailKind = "guest_confirmation" | "host_alert";
 
+/** Motivos por los que alguien pudo pagar y NO quedar con reserva confirmada. */
+export type PaymentIssueReason =
+  | "booking_not_found"
+  | "amount_or_approval_mismatch"
+  | "not_real_transaction"
+  | "booking_cancelled"
+  | "dates_conflict";
+
+export type PaymentIssue = {
+  transactionId: string;
+  bookingId: string | null;
+  reason: PaymentIssueReason;
+  amountPaid: number;
+};
+
 export interface WompiWebhookStore {
   claim(transactionId: string): Promise<"claimed" | "duplicate">;
   release(transactionId: string): Promise<void>;
   getBooking(id: string): Promise<StoredBooking | null>;
-  confirmBooking(id: string, paymentReference: string): Promise<"confirmed" | "unchanged">;
+  /**
+   * Debe ser un solo UPDATE ... WHERE id = $1 AND status IN ('pending','cancelled').
+   * - "confirmed": quedó confirmada ahora.
+   * - "unchanged": ya estaba confirmada.
+   * - "conflict": la restricción de solapes (error 23P01) rechazó las fechas.
+   */
+  confirmBooking(id: string, paymentReference: string): Promise<"confirmed" | "unchanged" | "conflict">;
   recordEmailFailure(bookingId: string, kind: EmailKind, error: string): Promise<void>;
+  /** Guarda en la tabla payment_issues para reembolsar o resolver a mano. */
+  recordPaymentIssue(issue: PaymentIssue): Promise<void>;
 }
 
 export type WebhookDependencies = {
@@ -37,8 +60,17 @@ export type WebhookDependencies = {
   hashHeader: string | null;
   secret: string;
   store: WompiWebhookStore;
-  verifyTransaction: (transactionId: string) => Promise<{ esAprobada: boolean; monto: number; codigoAutorizacion: string | null }>;
+  /** true en producción: rechaza transacciones de prueba. */
+  requireReal: boolean;
+  verifyTransaction: (id: string) => Promise<{
+    esAprobada: boolean;
+    esReal: boolean;
+    monto: number;
+    codigoAutorizacion: string | null;
+  }>;
   sendEmails: (booking: StoredBooking) => Promise<Array<{ kind: EmailKind; error: string | null }>>;
+  /** Avisa al anfitrión (correo) de un pago con problema. Es opcional. */
+  notifyIssue?: (issue: PaymentIssue) => Promise<void>;
 };
 
 export type WebhookResponse = { status: number; body: Record<string, unknown> };
@@ -68,6 +100,20 @@ function paidCents(payload: WompiPayload): number {
   return Math.round(payload.Monto * quantity * 100);
 }
 
+/** Registra el problema y avisa al anfitrión. Nunca debe romper el webhook. */
+async function raiseIssue(input: WebhookDependencies, issue: PaymentIssue): Promise<void> {
+  try {
+    await input.store.recordPaymentIssue(issue);
+  } catch (error) {
+    console.error("wompi_issue_record_failed", error instanceof Error ? error.message : "unknown");
+  }
+  try {
+    await input.notifyIssue?.(issue);
+  } catch (error) {
+    console.error("wompi_issue_notify_failed", error instanceof Error ? error.message : "unknown");
+  }
+}
+
 export async function handleWompiWebhook(input: WebhookDependencies): Promise<WebhookResponse> {
   const valid = await verifyWompiHash(input.rawBody, input.hashHeader, input.secret);
   if (!valid) return { status: 401, body: { ok: false, error: "invalid_signature" } };
@@ -79,30 +125,63 @@ export async function handleWompiWebhook(input: WebhookDependencies): Promise<We
   if (claim === "duplicate") return { status: 200, body: { ok: true, duplicate: true } };
 
   try {
-    const booking = await input.store.getBooking(payload.EnlacePago.IdentificadorEnlaceComercio);
-    if (!booking) return { status: 200, body: { ok: true, ignored: "booking_not_found" } };
-
     const approvedByWebhook = payload.ResultadoTransaccion === APPROVED_RESULT;
     if (!approvedByWebhook) return { status: 200, body: { ok: true, ignored: "not_approved" } };
 
-    const transaction = await input.verifyTransaction(payload.IdTransaccion);
-    const expected = toCents(booking.total);
+    const bookingId = payload.EnlacePago.IdentificadorEnlaceComercio;
     const webhookPaid = paidCents(payload);
+    const issueBase = { transactionId: payload.IdTransaccion, amountPaid: webhookPaid / 100 };
+
+    const booking = await input.store.getBooking(bookingId);
+    if (!booking) {
+      await raiseIssue(input, { ...issueBase, bookingId: null, reason: "booking_not_found" });
+      return { status: 200, body: { ok: true, ignored: "booking_not_found" } };
+    }
+
+    const transaction = await input.verifyTransaction(payload.IdTransaccion);
+
+    // En producción, una transacción de prueba nunca confirma una reserva.
+    if (input.requireReal && !transaction.esReal) {
+      await raiseIssue(input, { ...issueBase, bookingId: booking.id, reason: "not_real_transaction" });
+      return { status: 200, body: { ok: true, ignored: "not_real_transaction" } };
+    }
+
+    const expected = toCents(booking.total);
     const apiPaid = Math.round(transaction.monto * 100);
     const amountMatches = transaction.esAprobada && webhookPaid === expected && apiPaid === expected;
 
     if (!amountMatches) {
+      await raiseIssue(input, { ...issueBase, bookingId: booking.id, reason: "amount_or_approval_mismatch" });
       return { status: 200, body: { ok: true, ignored: "amount_or_approval_mismatch" } };
     }
 
-    if (booking.status !== "pending" && booking.status !== "confirmed") {
-      return { status: 200, body: { ok: true, ignored: "booking_not_payable" } };
+    const paymentReference = transaction.codigoAutorizacion || payload.CodigoAutorizacion || payload.IdTransaccion;
+
+    // Una reserva "cancelled" puede reactivarse si las fechas siguen libres (pago tardío).
+    // Si ya no lo están, confirmBooking devuelve "conflict" y queda como incidencia.
+    const confirmation = await input.store.confirmBooking(booking.id, paymentReference);
+
+    if (confirmation === "conflict") {
+      await raiseIssue(input, {
+        ...issueBase,
+        bookingId: booking.id,
+        reason: booking.status === "cancelled" ? "booking_cancelled" : "dates_conflict",
+      });
+      return { status: 200, body: { ok: true, ignored: "dates_conflict" } };
     }
 
-    const paymentReference = transaction.codigoAutorizacion || payload.CodigoAutorizacion || payload.IdTransaccion;
-    const confirmation = await input.store.confirmBooking(booking.id, paymentReference);
     if (confirmation === "confirmed") {
-      const results = await input.sendEmails({ ...booking, status: "confirmed" });
+      let results: Array<{ kind: EmailKind; error: string | null }>;
+      try {
+        results = await input.sendEmails({ ...booking, status: "confirmed" });
+      } catch (error) {
+        // Un fallo de correo no debe revertir la reserva ni perderse: se registra para reintento.
+        const message = error instanceof Error ? error.message : "email_failed";
+        results = [
+          { kind: "guest_confirmation", error: message },
+          { kind: "host_alert", error: message },
+        ];
+      }
       for (const result of results) {
         if (result.error) await input.store.recordEmailFailure(booking.id, result.kind, result.error);
       }
