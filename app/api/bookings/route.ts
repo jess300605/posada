@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { env, todayInElSalvador } from "@/lib/env";
 import { supabaseAdmin } from "@/lib/supabase/admin";
-import { quoteStay, type SeasonRate } from "@/lib/pricing";
+import { loadQuote, loadRoom } from "@/lib/quote";
 import { createPaymentLink, getWompiAccessToken } from "@/lib/wompi/client";
 
 export const runtime = "nodejs";
@@ -60,12 +60,8 @@ export async function POST(request: Request) {
 
   const db = supabaseAdmin();
 
-  const { data: room } = await db
-    .from("rooms")
-    .select("id,name,base_rate,cleaning_fee,active")
-    .eq("slug", input.roomSlug)
-    .maybeSingle();
-  if (!room || !room.active) {
+  const room = await loadRoom(db, input.roomSlug);
+  if (!room) {
     return NextResponse.json({ error: "room_not_found" }, { status: 404 });
   }
 
@@ -84,27 +80,9 @@ export async function POST(request: Request) {
   }
 
   // Precio SIEMPRE calculado aquí; se ignora cualquier monto del navegador.
-  const { data: rates } = await db
-    .from("rates")
-    .select("start_date,end_date,nightly_rate")
-    .eq("room_id", room.id)
-    .lte("start_date", input.checkOut)
-    .gte("end_date", input.checkIn);
-  const seasons: SeasonRate[] = (rates ?? []).map((r) => ({
-    startDate: r.start_date,
-    endDate: r.end_date,
-    nightlyRate: r.nightly_rate,
-  }));
-
   let quote;
   try {
-    quote = quoteStay({
-      checkIn: input.checkIn,
-      checkOut: input.checkOut,
-      baseRate: room.base_rate,
-      cleaningFee: room.cleaning_fee,
-      seasons,
-    });
+    quote = await loadQuote(db, room, input.checkIn, input.checkOut);
   } catch {
     return NextResponse.json({ error: "pricing_failed" }, { status: 422 });
   }
