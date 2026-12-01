@@ -12,6 +12,7 @@ type Quote = { nights: number; subtotal: string; cleaningFee: string; iva: strin
 const money = (value: string) => `$${Number(value).toFixed(2)}`;
 const today = () => new Intl.DateTimeFormat("en-CA", { timeZone: "America/El_Salvador" }).format(new Date());
 const nightsBetween = (a: string, b: string) => Math.round((Date.parse(b) - Date.parse(a)) / 86_400_000);
+const bookingDate = (value: string) => new Intl.DateTimeFormat("es-SV", { day: "numeric", month: "short", year: "numeric" }).format(new Date(`${value}T12:00:00`));
 
 export function BookingForm() {
   const params = useSearchParams();
@@ -34,6 +35,7 @@ export function BookingForm() {
   const [quoteError, setQuoteError] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [step, setStep] = useState<1 | 2>(1);
 
   // Disponibilidad de la habitación elegida
   useEffect(() => {
@@ -78,7 +80,21 @@ export function BookingForm() {
     return () => controller.abort();
   }, [room, checkIn, checkOut, datesFilled, dateProblem]);
 
-  const canSubmit = Boolean(quote) && !dateProblem && accepted && name.trim().length >= 2 && email.includes("@") && !busy;
+  const canContinue = datesFilled && Boolean(quote) && !dateProblem && !busy;
+  const canSubmit = step === 2 && Boolean(quote) && !dateProblem && accepted && name.trim().length >= 2 && email.includes("@") && !busy;
+
+  function continueToDetails() {
+    if (!canContinue) return;
+    setError(null);
+    setStep(2);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function backToStay() {
+    setError(null);
+    setStep(1);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
 
   async function onSubmit(event: FormEvent) {
     event.preventDefault();
@@ -118,61 +134,100 @@ export function BookingForm() {
     <>
       <h1>Reserva tu <em>estadía</em></h1>
       <p className="bk-lead">Reserva directa, sin cargos de plataformas. Pagas de forma segura con tarjeta.</p>
+      <ol className="bk-progress" aria-label="Pasos de la reserva">
+        <li className={step === 1 ? "is-current" : "is-complete"} aria-current={step === 1 ? "step" : undefined}>
+          <span className="bk-progress-marker">01</span><span>Tu estadía</span>
+        </li>
+        <li className={step === 2 ? "is-current" : "is-upcoming"} aria-current={step === 2 ? "step" : undefined}>
+          <span className="bk-progress-marker">02</span><span>Tus datos</span>
+        </li>
+      </ol>
       <form className="bk-grid" onSubmit={onSubmit} noValidate>
-        <div className="bk-card">
-          <h2>1. Tu estadía</h2>
-          <div className="bk-row">
-            <label className="bk-field">Habitación
-              <select value={room} onChange={(e) => setRoom(e.target.value)}>
-                {rooms.map((r) => <option key={r.slug} value={r.slug}>{r.name}</option>)}
-              </select>
+        {step === 1 ? (
+          <section className="bk-card" aria-labelledby="booking-stay-heading">
+            <header className="bk-step-heading">
+              <span className="bk-step-heading-number">01</span>
+              <div><h2 id="booking-stay-heading">Tu estadía</h2><p>Elige habitación, fechas y huéspedes.</p></div>
+            </header>
+            <div className="bk-row">
+              <label className="bk-field">Habitación
+                <select value={room} onChange={(e) => setRoom(e.target.value)}>
+                  {rooms.map((r) => <option key={r.slug} value={r.slug}>{r.name}</option>)}
+                </select>
+              </label>
+            </div>
+            <div className="bk-row two">
+              <label className="bk-field">Llegada
+                <input type="date" value={checkIn} min={today()} onChange={(e) => setCheckIn(e.target.value)} required />
+              </label>
+              <label className="bk-field">Salida
+                <input type="date" value={checkOut} min={checkIn || today()} onChange={(e) => setCheckOut(e.target.value)} required />
+              </label>
+            </div>
+            <div className="bk-row">
+              <label className="bk-field">Huéspedes
+                <select value={guests} onChange={(e) => setGuests(e.target.value)}>
+                  {Array.from({ length: capacity }, (_, i) => i + 1).map((n) => (
+                    <option key={n} value={n}>{n} {n === 1 ? "huésped" : "huéspedes"}</option>
+                  ))}
+                </select>
+              </label>
+            </div>
+            {dateProblem && <p className="bk-msg err" role="alert">{dateProblem}</p>}
+            <button className="bk-btn bk-continue-btn" type="button" onClick={continueToDetails} disabled={!canContinue}>
+              {quote ? "Continuar con mis datos" : "Elige tus fechas para continuar"}
+            </button>
+            {!canContinue && <p className="bk-note bk-step-note" aria-live="polite">{dateProblem ?? quoteError ?? (datesFilled ? "Calculando el precio de tu estadía…" : "Selecciona llegada y salida para continuar.")}</p>}
+          </section>
+        ) : (
+          <section className="bk-card" aria-labelledby="booking-contact-heading">
+            <header className="bk-step-heading">
+              <span className="bk-step-heading-number">02</span>
+              <div><h2 id="booking-contact-heading">Tus datos</h2><p>Solo lo necesario para coordinar tu llegada.</p></div>
+            </header>
+            <button className="bk-step-back" type="button" onClick={backToStay}>← Modificar habitación o fechas</button>
+            <div className="bk-row two">
+              <label className="bk-field">Nombre completo
+                <input value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" required />
+              </label>
+              <label className="bk-field">Correo electrónico
+                <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" required />
+              </label>
+            </div>
+            <div className="bk-row two">
+              <label className="bk-field">WhatsApp o teléfono
+                <input type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} autoComplete="tel" />
+              </label>
+              <label className="bk-field">Hora estimada de llegada
+                <input type="time" value={arrival} onChange={(e) => setArrival(e.target.value)} />
+              </label>
+            </div>
+            <div className="bk-row">
+              <label className="bk-field"><span>Solicitudes especiales <span className="bk-optional">(opcional)</span></span>
+                <textarea value={notes} onChange={(e) => setNotes(e.target.value)} maxLength={1000} />
+              </label>
+            </div>
+            <label className="bk-check">
+              <input type="checkbox" checked={accepted} onChange={(e) => setAccepted(e.target.checked)} />
+              <span>Acepto las reglas de la casa y la <Link href="/#politicas">política de cancelación</Link>.</span>
             </label>
-          </div>
-          <div className="bk-row two">
-            <label className="bk-field">Llegada
-              <input type="date" value={checkIn} min={today()} onChange={(e) => setCheckIn(e.target.value)} required />
-            </label>
-            <label className="bk-field">Salida
-              <input type="date" value={checkOut} min={checkIn || today()} onChange={(e) => setCheckOut(e.target.value)} required />
-            </label>
-          </div>
-          <div className="bk-row">
-            <label className="bk-field">Huéspedes
-              <select value={guests} onChange={(e) => setGuests(e.target.value)}>
-                {Array.from({ length: capacity }, (_, i) => i + 1).map((n) => (
-                  <option key={n} value={n}>{n} {n === 1 ? "huésped" : "huéspedes"}</option>
-                ))}
-              </select>
-            </label>
-          </div>
-          {dateProblem && <p className="bk-msg err" role="alert">{dateProblem}</p>}
+            {error && <p className="bk-msg err" role="alert">{error}</p>}
+            <div className="bk-form-actions">
+              <button className="bk-btn" type="submit" disabled={!canSubmit}>
+                {busy ? "Preparando tu pago…" : "Continuar al pago"}
+              </button>
+            </div>
+            <p className="bk-note">Tus fechas se retienen 15 minutos mientras completas el pago.</p>
+          </section>
+        )}
 
-          <h2 style={{ marginTop: 22 }}>2. Tus datos</h2>
-          <div className="bk-row two">
-            <label className="bk-field">Nombre completo
-              <input value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" required />
-            </label>
-            <label className="bk-field">Correo electrónico
-              <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" required />
-            </label>
-          </div>
-          <div className="bk-row two">
-            <label className="bk-field">WhatsApp o teléfono
-              <input type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} autoComplete="tel" />
-            </label>
-            <label className="bk-field">Hora estimada de llegada
-              <input type="time" value={arrival} onChange={(e) => setArrival(e.target.value)} />
-            </label>
-          </div>
-          <div className="bk-row">
-            <label className="bk-field">Solicitudes especiales
-              <textarea value={notes} onChange={(e) => setNotes(e.target.value)} maxLength={1000} />
-            </label>
-          </div>
-        </div>
-
-        <div className="bk-card bk-summary">
+        <aside className="bk-card bk-summary" aria-label="Resumen de la reserva">
           <h2>Resumen</h2>
+          <div className="bk-summary-stay">
+            <strong>{rooms.find((r) => r.slug === room)?.name}</strong>
+            <span>{datesFilled ? `${bookingDate(checkIn)} — ${bookingDate(checkOut)}` : "Selecciona tus fechas"}</span>
+            <span>{guests} {Number(guests) === 1 ? "huésped" : "huéspedes"}</span>
+          </div>
           {quote ? (
             <dl>
               <dt>{quote.nights} {quote.nights === 1 ? "noche" : "noches"}</dt><dd>{money(quote.subtotal)}</dd>
@@ -184,16 +239,8 @@ export function BookingForm() {
           ) : (
             <p className="bk-msg info">{quoteError ?? "Elige tus fechas para ver el precio."}</p>
           )}
-          <label className="bk-check" style={{ marginTop: 16 }}>
-            <input type="checkbox" checked={accepted} onChange={(e) => setAccepted(e.target.checked)} />
-            <span>Acepto las reglas de la casa y la <Link href="/#politicas">política de cancelación</Link>.</span>
-          </label>
-          {error && <p className="bk-msg err" role="alert">{error}</p>}
-          <button className="bk-btn" type="submit" disabled={!canSubmit}>
-            {busy ? "Preparando tu pago…" : "Continuar al pago"}
-          </button>
-          <p className="bk-note">Retenemos tus fechas 15 minutos mientras completas el pago.</p>
-        </div>
+          <p className="bk-note">El pago se procesa de forma segura al finalizar.</p>
+        </aside>
       </form>
     </>
   );
