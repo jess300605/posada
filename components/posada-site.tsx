@@ -7,20 +7,20 @@ import { ArrowDown, ArrowRight, ArrowUpRight, Coffee, Heart, Menu, ShieldCheck, 
 import { heroImages, recommendations, reviews, rooms } from "@/lib/data";
 
 const wa = "https://wa.me/50370000000?text=Hola%2C%20quisiera%20consultar%20una%20estad%C3%ADa";
-const navLinks = [["Inicio", "#inicio"], ["Habitaciones", "#habitaciones"], ["Galería", "#galeria"], ["Ubicación", "#ubicacion"], ["Políticas", "#politicas"], ["Contacto", "#contacto"]];
+const navLinks = [["Inicio", "/"], ["Habitaciones", "/#habitaciones"], ["Galería", "/#galeria"], ["Ubicación", "/#ubicacion"], ["Políticas", "/#politicas"], ["Contacto", "/#contacto"]];
 
 export function SiteHeader() {
   const [open, setOpen] = useState(false);
   return <header className="site-header"><div className="header-inner">
     <Link href="/" className="brand" aria-label="Posada El Hojuiste, inicio"><span className="brand-mark">h.</span><span>Posada <em>El Hojuiste</em></span></Link>
     <nav className="desktop-nav" aria-label="Navegación principal">{navLinks.map(([label, href]) => <a key={label} href={href}>{label}</a>)}</nav>
-    <a className="header-cta" href="#reservar">Reserva tu estadía <ArrowUpRight size={15}/></a>
+    <a className="header-cta" href="/reservar">Reserva tu estadía <ArrowUpRight size={15}/></a>
     <button className="mobile-menu" aria-label={open ? "Cerrar menú" : "Abrir menú"} aria-expanded={open} onClick={() => setOpen(!open)}>{open ? <X/> : <Menu/>}</button>
-  </div>{open && <nav className="mobile-nav" aria-label="Navegación móvil">{navLinks.map(([label, href]) => <a key={label} href={href} onClick={() => setOpen(false)}>{label}</a>)}<a className="mobile-book" href="#reservar" onClick={() => setOpen(false)}>Reserva tu estadía</a></nav>}</header>;
+  </div>{open && <nav className="mobile-nav" aria-label="Navegación móvil">{navLinks.map(([label, href]) => <a key={label} href={href} onClick={() => setOpen(false)}>{label}</a>)}<a className="mobile-book" href="/reservar" onClick={() => setOpen(false)}>Reserva tu estadía</a></nav>}</header>;
 }
 
 function ReservationForm() {
-  return <form className="booking-card" id="reservar" action={wa}>
+  return <form className="booking-card" id="reservar" action="/reservar">
     <div className="booking-intro"><span className="eyebrow">Tu pausa comienza aquí</span><h2>Haz espacio para<br/><em>lo bonito.</em></h2></div>
     <label>Fecha de llegada<input aria-label="Fecha de llegada" name="llegada" type="date" required/></label>
     <label>Fecha de salida<input aria-label="Fecha de salida" name="salida" type="date" required/></label>
@@ -56,9 +56,9 @@ export function ReviewsSection() {
 }
 
 export function FinalCta() {
-  return <section className="final-cta" id="politicas"><div className="cta-leaf">✳</div><span className="eyebrow">Tu próxima historia te espera</span><h2>Reserva directo<br/>y <em>ahorra.</em></h2><p>El mejor precio y un detalle de bienvenida con sabor a El Salvador.</p><a href="#reservar" className="cta-button">Reserva tu estadía <ArrowRight size={17}/></a><span className="cta-footnote">Mejor tarifa garantizada · Sin cargos adicionales</span></section>;
+  return <section className="final-cta" id="politicas"><div className="cta-leaf">✳</div><span className="eyebrow">Tu próxima historia te espera</span><h2>Reserva directo<br/>y <em>ahorra.</em></h2><p>El mejor precio y un detalle de bienvenida con sabor a El Salvador.</p><a href="/reservar" className="cta-button">Reserva tu estadía <ArrowRight size={17}/></a><span className="cta-footnote">Mejor tarifa garantizada · Sin cargos adicionales</span></section>;
 }
 
 export function SiteFooter() {
-  return <footer className="footer" id="contacto"><div className="footer-main"><div><Link href="/" className="brand footer-brand"><span className="brand-mark">h.</span><span>Posada <em>El Hojuiste</em></span></Link><p>Un refugio cálido para vivir<br/>El Salvador desde el corazón.</p></div><div className="footer-contact"><span className="eyebrow">Aquí estamos</span><a href="tel:+50370000000">+503 7000 0000</a><a href="mailto:hola@elhojuiste.com">hola@elhojuiste.com</a><span>Ruta de las Flores, El Salvador</span></div><div className="footer-links"><span className="eyebrow">Enlaces</span><a href="#politicas">Políticas de estadía</a><a href="#politicas">Términos y condiciones</a><a href="#politicas">Privacidad</a></div><a className="footer-wa" href={wa} target="_blank" rel="noreferrer">Hablemos por WhatsApp <ArrowUpRight size={16}/></a></div><div className="footer-bottom"><span>© 2025 Posada El Hojuiste. Hecho con cariño en El Salvador.</span><span>Hospitalidad con raíces.</span></div><a className="floating-wa" href={wa} target="_blank" rel="noreferrer" aria-label="Escríbenos por WhatsApp"><span>WhatsApp</span><ArrowUpRight size={18}/></a></footer>;
+  return <footer className="footer" id="contacto"><div className="footer-main"><div><Link href="/" className="brand footer-brand"><span className="brand-mark">h.</span><span>Posada <em>El Hojuiste</em></span></Link><p>Un refugio cálido para vivir<br/>El Salvador desde el corazón.</p></div><div className="footer-contact"><span className="eyebrow">Aquí estamos</span><a href="tel:+50370000000">+503 7000 0000</a><a href="mailto:hola@elhojuiste.com">hola@elhojuiste.com</a><span>Ruta de las Flores, El Salvador</span></div><div className="footer-links"><span className="eyebrow">Enlaces</span><a href="/politicas">Políticas de estadía</a><a href="/#politicas">Términos y condiciones</a><a href="/politicas">Privacidad</a></div><a className="footer-wa" href={wa} target="_blank" rel="noreferrer">Hablemos por WhatsApp <ArrowUpRight size={16}/></a></div><div className="footer-bottom"><span>© 2025 Posada El Hojuiste. Hecho con cariño en El Salvador.</span><span>Hospitalidad con raíces.</span></div><a className="floating-wa" href={wa} target="_blank" rel="noreferrer" aria-label="Escríbenos por WhatsApp"><span>WhatsApp</span><ArrowUpRight size={18}/></a></footer>;
 }
