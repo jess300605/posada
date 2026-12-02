@@ -50,6 +50,8 @@ export type PurchaseTransaction = {
   esReal: boolean;
   monto: number;
   codigoAutorizacion: string | null;
+  /** Reserva a la que pertenece el pago: el identificador que se envió al crear el enlace. */
+  identificadorEnlaceComercio?: string | null;
 };
 
 type TokenCache = { accessToken: string; expiresAt: number };
@@ -119,15 +121,23 @@ export async function getPurchaseTransaction(
     },
   });
   if (!response.ok) throw new Error(`wompi_transaction_${response.status}`);
-  const payload = (await response.json()) as Partial<PurchaseTransaction>;
+  const payload = (await response.json()) as Partial<PurchaseTransaction> & {
+    enlacePago?: { identificadorEnlaceComercio?: string | null } | null;
+  };
   if (typeof payload.esAprobada !== "boolean" || typeof payload.monto !== "number") {
     throw new Error("wompi_transaction_invalid");
   }
+
+  const linkId = payload.enlacePago?.identificadorEnlaceComercio ?? payload.identificadorEnlaceComercio ?? null;
+  // Solo nombres de campos, nunca valores: sirve para ajustar el código si Wompi lo envía con otro nombre.
+  if (!linkId) console.error("wompi_transaction_without_link", Object.keys(payload).join(","));
+
   return {
     idTransaccion: payload.idTransaccion ?? transactionId,
     esAprobada: payload.esAprobada,
     esReal: payload.esReal === true,
     monto: payload.monto,
     codigoAutorizacion: payload.codigoAutorizacion ?? null,
+    identificadorEnlaceComercio: linkId,
   };
 }

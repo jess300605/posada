@@ -18,7 +18,10 @@ type Status = {
 type Phase = "polling" | "timeout" | "notfound";
 
 export function ConfirmationStatus() {
-  const token = useSearchParams().get("token");
+  const params = useSearchParams();
+  const token = params.get("token");
+  // Wompi agrega idTransaccion a la dirección de retorno.
+  const transactionId = params.get("idTransaccion");
   const [data, setData] = useState<Status | null>(null);
   const [phase, setPhase] = useState<Phase>("polling");
 
@@ -30,10 +33,32 @@ export function ConfirmationStatus() {
     let stopped = false;
     let timer: ReturnType<typeof setTimeout> | undefined;
     let tries = 0;
+    // Respaldo del webhook: se le pide al servidor que verifique el pago directamente con Wompi.
+    let verifying = Boolean(transactionId);
+
+    async function verify() {
+      try {
+        const response = await fetch(`/api/bookings/${token}/verify`, {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ transactionId }),
+          cache: "no-store",
+        });
+        const result = (await response.json()) as { outcome?: string };
+        // Solo se reintenta si Wompi aún no da el pago por aprobado.
+        if (result.outcome !== "not_approved") verifying = false;
+      } catch {
+        /* se reintenta en el siguiente ciclo */
+      }
+    }
 
     async function tick() {
       if (stopped) return;
       tries += 1;
+      if (verifying) {
+        await verify();
+        if (tries >= 5) verifying = false;
+      }
       try {
         const response = await fetch(`/api/bookings/${token}/status`, { cache: "no-store" });
         if (response.status === 404) return setPhase("notfound");
@@ -51,7 +76,7 @@ export function ConfirmationStatus() {
       stopped = true;
       if (timer) clearTimeout(timer);
     };
-  }, [token]);
+  }, [token, transactionId]);
 
   if (phase === "notfound") {
     return (
