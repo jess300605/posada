@@ -20,8 +20,12 @@ type Phase = "polling" | "timeout" | "notfound";
 export function ConfirmationStatus() {
   const params = useSearchParams();
   const token = params.get("token");
-  // Wompi agrega idTransaccion a la dirección de retorno.
-  const transactionId = params.get("idTransaccion");
+  // Wompi agrega estos parámetros (firmados con hash) a la dirección de retorno.
+  const identificadorEnlaceComercio = params.get("identificadorEnlaceComercio");
+  const idTransaccion = params.get("idTransaccion");
+  const idEnlace = params.get("idEnlace");
+  const monto = params.get("monto");
+  const hash = params.get("hash");
   const [data, setData] = useState<Status | null>(null);
   const [phase, setPhase] = useState<Phase>("polling");
 
@@ -34,14 +38,14 @@ export function ConfirmationStatus() {
     let timer: ReturnType<typeof setTimeout> | undefined;
     let tries = 0;
     // Respaldo del webhook: se le pide al servidor que verifique el pago directamente con Wompi.
-    let verifying = Boolean(transactionId);
+    let verifying = Boolean(identificadorEnlaceComercio && idTransaccion && idEnlace && monto && hash);
 
     async function verify() {
       try {
         const response = await fetch(`/api/bookings/${token}/verify`, {
           method: "POST",
           headers: { "content-type": "application/json" },
-          body: JSON.stringify({ transactionId }),
+          body: JSON.stringify({ identificadorEnlaceComercio, idTransaccion, idEnlace, monto, hash }),
           cache: "no-store",
         });
         const result = (await response.json()) as { outcome?: string };
@@ -76,7 +80,7 @@ export function ConfirmationStatus() {
       stopped = true;
       if (timer) clearTimeout(timer);
     };
-  }, [token, transactionId]);
+  }, [token, identificadorEnlaceComercio, idTransaccion, idEnlace, monto, hash]);
 
   if (phase === "notfound") {
     return (
