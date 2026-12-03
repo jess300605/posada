@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { rooms } from "@/lib/data";
+import { ARRIVAL_TIME_PATTERN, isValidPhone } from "@/lib/booking-contact";
 import "./booking.css";
 
 type Availability = { minNights: number; capacity: number; ranges: { checkIn: string; checkOut: string }[] };
@@ -81,7 +82,7 @@ export function BookingForm() {
   }, [room, checkIn, checkOut, datesFilled, dateProblem]);
 
   const canContinue = datesFilled && Boolean(quote) && !dateProblem && !busy;
-  const canSubmit = step === 2 && Boolean(quote) && !dateProblem && accepted && name.trim().length >= 2 && email.includes("@") && !busy;
+  const canSubmit = step === 2 && Boolean(quote) && !dateProblem && !busy;
 
   function continueToDetails() {
     if (!canContinue) return;
@@ -96,9 +97,24 @@ export function BookingForm() {
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
+  function missingContactFields(): string[] {
+    const missing: string[] = [];
+    if (name.trim().length < 2) missing.push("nombre completo");
+    if (!email.includes("@")) missing.push("correo electrónico");
+    if (!isValidPhone(phone)) missing.push("WhatsApp o teléfono");
+    if (!ARRIVAL_TIME_PATTERN.test(arrival)) missing.push("hora estimada de llegada");
+    if (!accepted) missing.push("aceptar las reglas de la casa");
+    return missing;
+  }
+
   async function onSubmit(event: FormEvent) {
     event.preventDefault();
     if (!canSubmit) return;
+    const missing = missingContactFields();
+    if (missing.length > 0) {
+      setError(`Completa estos datos para continuar: ${missing.join(", ")}.`);
+      return;
+    }
     setError(null);
     setBusy(true);
     try {
@@ -112,8 +128,8 @@ export function BookingForm() {
           guests: Number(guests),
           guestName: name,
           guestEmail: email,
-          guestPhone: phone || undefined,
-          arrivalTime: arrival || undefined,
+          guestPhone: phone.trim(),
+          arrivalTime: arrival,
           notes: notes || undefined,
           acceptTerms: true,
         }),
@@ -196,10 +212,10 @@ export function BookingForm() {
             </div>
             <div className="bk-row two">
               <label className="bk-field">WhatsApp o teléfono
-                <input type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} autoComplete="tel" />
+                <input type="tel" inputMode="tel" value={phone} onChange={(e) => setPhone(e.target.value)} autoComplete="tel" placeholder="+503 7000 0000" required />
               </label>
               <label className="bk-field">Hora estimada de llegada
-                <input type="time" value={arrival} onChange={(e) => setArrival(e.target.value)} />
+                <input type="time" value={arrival} onChange={(e) => setArrival(e.target.value)} required />
               </label>
             </div>
             <div className="bk-row">
