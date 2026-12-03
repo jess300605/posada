@@ -2,29 +2,18 @@ export const rooms = [
   {
     slug: "suite-jardin",
     name: "Suite Jardín",
-    price: 89,
     guests: 2,
-    features: ["Terraza privada", "Cama king", "Desayuno artesanal"],
+    features: ["Cuarto privado", "Baño privado", "Sala privada", "Aire acondicionado", "Muebles incluidos"],
     image: "https://images.unsplash.com/photo-1611892440504-42a792e24d32?auto=format&fit=crop&w=1200&q=85",
-    description: "Un refugio sereno rodeado de plantas tropicales, pensado para descansar sin prisa.",
+    description: "Un apartamento independiente con su propio cuarto, baño y sala, con aire acondicionado y muebles cómodos. Su área compartida con el otro apartamento tiene refrigeradora, lavadero y hamaca.",
   },
   {
     slug: "casa-del-cafe",
     name: "Casa del Café",
-    price: 115,
     guests: 4,
-    features: ["Sala de estar", "Cocina equipada", "Patio con hamaca"],
+    features: ["Cuarto privado", "Baño privado", "Sala privada", "Aire acondicionado", "Muebles incluidos"],
     image: "https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=1200&q=85",
-    description: "Espacios amplios, madera cálida y el aroma del café de altura en cada mañana.",
-  },
-  {
-    slug: "habitacion-volcan",
-    name: "Habitación Volcán",
-    price: 72,
-    guests: 2,
-    features: ["Vista al jardín", "Ducha de lluvia", "Rincón de lectura"],
-    image: "https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?auto=format&fit=crop&w=1200&q=85",
-    description: "Un espacio íntimo y luminoso para reconectar con lo esencial y con la naturaleza.",
+    description: "Un apartamento independiente con su propio cuarto, baño y sala, con aire acondicionado y muebles cómodos. Comparte con el otro apartamento la refrigeradora, el lavadero y la hamaca.",
   },
 ];
 

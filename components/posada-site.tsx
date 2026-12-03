@@ -4,7 +4,9 @@ import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
 import { ArrowDown, ArrowRight, ArrowUpRight, Coffee, Heart, Menu, ShieldCheck, Sparkles, Star, X } from "lucide-react";
-import { heroImages, recommendations, reviews, rooms } from "@/lib/data";
+import { heroImages, recommendations, reviews } from "@/lib/data";
+import type { RoomListing } from "@/lib/rooms";
+import { SharedArea } from "@/components/shared-area";
 
 import { WHATSAPP_URL as wa } from "@/lib/contact";
 const navLinks = [["Inicio", "/"], ["Habitaciones", "/#habitaciones"], ["Galería", "/#galeria"], ["Ubicación", "/#ubicacion"], ["Políticas", "/#politicas"], ["Contacto", "/#contacto"]];
@@ -43,8 +45,8 @@ export function Benefits() {
   return <section className="benefits" aria-label="Beneficios de reservar directamente">{items.map(([icon, a, b]) => <div className="benefit" key={String(a)}><span className="benefit-icon">{icon}</span><span>{a}<br/><strong>{b}</strong></span></div>)}</section>;
 }
 
-export function RoomsSection() {
-  return <section className="section rooms-section" id="habitaciones"><div className="section-heading"><div><span className="eyebrow">Descansa a tu manera</span><h2>Un lugar para<br/><em>sentirte en casa.</em></h2></div><p>Cada rincón tiene su propia historia. Encuentra el espacio que se siente hecho para ti.</p></div><div className="room-grid">{rooms.map((room, index) => <Link className="room-card" href={`/habitaciones/${room.slug}`} key={room.slug}><div className="room-photo"><Image src={room.image} alt={`Interior de ${room.name}`} fill sizes="(max-width: 700px) 100vw, (max-width: 1000px) 50vw, 33vw" loading="lazy"/><span className="room-number">0{index + 1} / 03</span><span className="room-arrow"><ArrowUpRight size={18}/></span></div><div className="room-meta"><div><h3>{room.name}</h3><p>Hasta {room.guests} huéspedes</p></div><span className="room-price">Desde <strong>${room.price}</strong><br/>por noche</span></div><div className="feature-list">{room.features.map(feature => <span key={feature}>{feature}</span>)}</div></Link>)}</div></section>;
+export function RoomsSection({ rooms }: { rooms: RoomListing[] }) {
+  return <section className="section rooms-section" id="habitaciones"><div className="section-heading"><div><span className="eyebrow">Descansa a tu manera</span><h2>Un lugar para<br/><em>sentirte en casa.</em></h2></div><p>Cada rincón tiene su propia historia. Encuentra el espacio que se siente hecho para ti.</p></div><div className="room-grid">{rooms.map((room, index) => <Link className="room-card" href={`/habitaciones/${room.slug}`} key={room.slug}><div className="room-photo"><Image src={room.image} alt={`Interior de ${room.name}`} fill sizes="(max-width: 700px) 100vw, (max-width: 1000px) 50vw, 33vw" loading="lazy"/><span className="room-number">0{index + 1} / 0{rooms.length}</span><span className="room-arrow"><ArrowUpRight size={18}/></span></div><div className="room-meta"><div><h3>{room.name}</h3><p>Hasta {room.guests} huéspedes</p></div><span className="room-price">Desde <strong>${room.basePrice}</strong><br/>por noche</span></div><div className="feature-list">{room.features.map(feature => <span key={feature}>{feature}</span>)}</div></Link>)}</div><SharedArea/></section>;
 }
 
 export function LocalSection() {

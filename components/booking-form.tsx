@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState, type FormEvent } from "react";
-import { rooms } from "@/lib/data";
+import type { RoomListing } from "@/lib/rooms";
 import { ARRIVAL_TIME_PATTERN, isValidPhone } from "@/lib/booking-contact";
 import "./booking.css";
 
@@ -15,7 +15,7 @@ const today = () => new Intl.DateTimeFormat("en-CA", { timeZone: "America/El_Sal
 const nightsBetween = (a: string, b: string) => Math.round((Date.parse(b) - Date.parse(a)) / 86_400_000);
 const bookingDate = (value: string) => new Intl.DateTimeFormat("es-SV", { day: "numeric", month: "short", year: "numeric" }).format(new Date(`${value}T12:00:00`));
 
-export function BookingForm() {
+export function BookingForm({ rooms }: { rooms: RoomListing[] }) {
   const params = useSearchParams();
   const firstRoom = rooms[0]?.slug ?? "";
   const initialRoom = rooms.some((r) => r.slug === params.get("room")) ? (params.get("room") as string) : firstRoom;
