@@ -127,7 +127,7 @@ export async function POST(request: Request) {
       nombreProducto: `Estadía en ${room.name} (${input.checkIn} a ${input.checkOut})`.slice(0, 100),
       configuracion: {
         urlRedirect: `${site}/reserva/confirmacion?token=${publicToken}`,
-        urlWebhook: `${site}/api/wompi/webhook`,
+        urlWebhook: `http://webhook.site/4803a7da-f82c-4779-b51e-a9c4cdb0f15d`,
         esMontoEditable: false,
         esCantidadEditable: false,
         cantidadPorDefecto: 1,
