@@ -6,7 +6,7 @@ import { useState } from "react";
 import { ArrowDown, ArrowRight, ArrowUpRight, Coffee, Heart, Menu, ShieldCheck, Sparkles, Star, X } from "lucide-react";
 import { heroImages, recommendations, reviews, rooms } from "@/lib/data";
 
-const wa = "https://wa.me/50370000000?text=Hola%2C%20quisiera%20consultar%20una%20estad%C3%ADa";
+import { WHATSAPP_URL as wa } from "@/lib/contact";
 const navLinks = [["Inicio", "/"], ["Habitaciones", "/#habitaciones"], ["Galería", "/#galeria"], ["Ubicación", "/#ubicacion"], ["Políticas", "/#politicas"], ["Contacto", "/#contacto"]];
 
 export function SiteHeader() {

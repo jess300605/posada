@@ -3,6 +3,7 @@ import { z } from "zod";
 import { env, todayInElSalvador } from "@/lib/env";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { loadQuote, loadRoom } from "@/lib/quote";
+import { ARRIVAL_TIME_PATTERN, isValidPhone } from "@/lib/booking-contact";
 import { createPaymentLink, getWompiAccessToken } from "@/lib/wompi/client";
 
 export const runtime = "nodejs";
@@ -19,8 +20,8 @@ const schema = z.object({
   guests: z.number().int().min(1).max(20),
   guestName: z.string().trim().min(2).max(120),
   guestEmail: z.string().trim().toLowerCase().email().max(200),
-  guestPhone: z.string().trim().max(40).optional(),
-  arrivalTime: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/).optional(),
+  guestPhone: z.string().trim().max(40).refine(isValidPhone),
+  arrivalTime: z.string().regex(ARRIVAL_TIME_PATTERN),
   notes: z.string().trim().max(1000).optional(),
   acceptTerms: z.literal(true),
 });
@@ -95,8 +96,8 @@ export async function POST(request: Request) {
     p_guests: input.guests,
     p_guest_name: input.guestName,
     p_guest_email: input.guestEmail,
-    p_guest_phone: input.guestPhone ?? null,
-    p_arrival_time: input.arrivalTime ?? null,
+    p_guest_phone: input.guestPhone,
+    p_arrival_time: input.arrivalTime,
     p_notes: input.notes ?? null,
     p_subtotal: quote.subtotal,
     p_cleaning_fee: quote.cleaningFee,

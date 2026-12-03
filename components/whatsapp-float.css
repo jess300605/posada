@@ -1,0 +1,23 @@
+.floating-wa {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: #2f5d3f;
+  color: #fff;
+  box-shadow: 0 10px 24px rgb(31 45 36 / 0.25);
+  transition: transform 0.2s ease;
+}
+.floating-wa:hover { transform: scale(1.06); }
+.floating-wa:focus-visible { outline: 3px solid #c38a45; outline-offset: 3px; }
+@media (min-width: 768px) {
+  .floating-wa { right: 28px; bottom: 28px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .floating-wa { transition: none; }
+}
