@@ -1,0 +1,148 @@
+.room-availability {
+  display: grid;
+  gap: 1.5rem;
+  max-width: 640px;
+  margin: 3rem auto 0;
+  padding: 2rem 0 0;
+  border-top: 1px solid #e4ddd2;
+}
+
+.room-availability-title {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.room-availability-title h2 {
+  margin: 0;
+  font-size: clamp(1.5rem, 3vw, 2rem);
+  line-height: 1.2;
+}
+
+.room-availability-title p {
+  margin: 0;
+  color: #6f675c;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+
+.room-calendar {
+  display: grid;
+  gap: 1rem;
+  padding: 1.25rem;
+  border: 1px solid #e4ddd2;
+  border-radius: 12px;
+  background: #fffdf8;
+}
+
+.room-calendar-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.room-calendar-head h3 {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+
+.room-calendar-head button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border: 1px solid #d6cfc3;
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.room-calendar-head button:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.room-calendar-head button:focus-visible {
+  outline: 2px solid #2f6b4a;
+  outline-offset: 2px;
+}
+
+.room-calendar-weekdays,
+.room-calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.room-calendar-weekdays {
+  color: #6f675c;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-align: center;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.room-calendar-grid {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.room-calendar-blank {
+  aspect-ratio: 1 / 1;
+}
+
+.room-day {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  border-radius: 8px;
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.room-day-available {
+  background: #d9ecdc;
+  color: #1d5230;
+  font-weight: 600;
+}
+
+.room-day-booked {
+  background: #f7d4cf;
+  color: #8c1f16;
+  font-weight: 600;
+}
+
+.room-day-past {
+  color: #a39b8f;
+}
+
+.room-calendar-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: #5f5649;
+  font-size: 0.875rem;
+}
+
+.room-calendar-legend li {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.room-legend-swatch {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border-radius: 4px;
+}
