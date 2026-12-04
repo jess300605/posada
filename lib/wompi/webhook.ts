@@ -15,6 +15,7 @@ export type StoredBooking = {
   total: string | number;
   guestName: string;
   guestEmail: string;
+  guestPhone: string | null;
   checkIn: string;
   checkOut: string;
   currency: string;
