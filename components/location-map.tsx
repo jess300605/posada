@@ -15,7 +15,7 @@ export function LocationMap() {
             Rodeados de cafeterías, restaurantes y el parque infantil del centro. Abre la ruta en Google Maps para llegar directo a la puerta.
           </p>
           <p className="map-address">
-            <MapPin size={16} aria-hidden="true" /> Suchitoto, El Salvador
+            <MapPin size={16} aria-hidden="true" /> 5a Calle Poniente, Suchitoto, El Salvador
           </p>
           <div className="map-actions">
             <a className="inner-button" href={MAP_DIRECTIONS_URL} target="_blank" rel="noreferrer">

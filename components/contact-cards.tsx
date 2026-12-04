@@ -4,8 +4,8 @@ import "@/components/inner-pages.css";
 
 const contactOptions = [
   { label: "WhatsApp", value: "Escríbenos al chat", detail: "La forma más rápida de resolver tus dudas.", href: WHATSAPP_URL, external: true },
-  { label: "Teléfono", value: "+503 7000 0000", detail: "Llámanos en horario de atención.", href: "tel:+50370000000", external: false },
-  { label: "Correo", value: "hola@elhojuiste.com", detail: "Para consultas y solicitudes detalladas.", href: "mailto:hola@elhojuiste.com", external: false },
+  { label: "Teléfono", value: "+503 6674 7785", detail: "Llámanos en horario de atención.", href: "tel:+50366747785", external: false },
+  { label: "Correo", value: "posadahojuiste@gmail.com", detail: "Para consultas y solicitudes detalladas.", href: "mailto:posadahojuiste@gmail.com", external: false },
 ];
 
 export function ContactCards() {
