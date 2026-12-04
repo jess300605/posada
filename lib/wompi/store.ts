@@ -21,7 +21,7 @@ export function createSupabaseWompiStore(db: SupabaseClient): WompiWebhookStore 
       if (!UUID.test(id)) return null;
       const { data, error } = await db
         .from("bookings")
-        .select("id,status,total,guest_name,guest_email,check_in,check_out,currency,public_token,rooms(name)")
+        .select("id,status,total,guest_name,guest_email,guest_phone,check_in,check_out,currency,public_token,rooms(name)")
         .eq("id", id)
         .maybeSingle();
       if (error) throw new Error(`booking_read_failed:${error.code}`);
@@ -33,6 +33,7 @@ export function createSupabaseWompiStore(db: SupabaseClient): WompiWebhookStore 
         total: data.total,
         guestName: data.guest_name,
         guestEmail: data.guest_email,
+        guestPhone: data.guest_phone ?? null,
         checkIn: data.check_in,
         checkOut: data.check_out,
         currency: data.currency,

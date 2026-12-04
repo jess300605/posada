@@ -186,3 +186,93 @@ export function renderBookingConfirmationEmail(booking: StoredBooking, reservati
 
   return { html, text };
 }
+
+/** WhatsApp del huésped. Los números salvadoreños de 8 dígitos llevan el prefijo 503. */
+function guestWhatsAppUrl(phone: string) {
+  const digits = phone.replace(/\D/g, "");
+  if (digits.length < 8) return null;
+  const international = digits.length === 8 ? `503${digits}` : digits;
+  return `https://wa.me/${international}`;
+}
+
+export function renderHostBookingEmail(booking: StoredBooking, adminUrl: string) {
+  const checkIn = formatDate(booking.checkIn);
+  const checkOut = formatDate(booking.checkOut);
+  const nights = countNights(booking.checkIn, booking.checkOut);
+  const total = formatTotal(booking.total, booking.currency);
+  const whatsappUrl = booking.guestPhone ? guestWhatsAppUrl(booking.guestPhone) : null;
+
+  const guestTable = `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 28px;">
+                ${summaryRow("Huésped", booking.guestName)}
+                ${summaryRow("Correo", booking.guestEmail)}
+                ${booking.guestPhone ? summaryRow("Teléfono", booking.guestPhone) : ""}
+              </table>`;
+
+  const actions = [
+    actionButton("Abrir panel de reservas", adminUrl, "primary"),
+    whatsappUrl ? actionButton("Escribir al huésped por WhatsApp", whatsappUrl, "outline") : "",
+  ].join("");
+
+  const html = `<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Nueva reserva: ${escapeHtml(booking.roomName)}</title>
+</head>
+<body style="margin:0;padding:0;background:${COLORS.background};">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${COLORS.background};">
+    <tr>
+      <td align="center" style="padding:24px 12px;">
+        <table role="presentation" width="600" cellpadding="0" cellspacing="0" style="width:100%;max-width:600px;background:${COLORS.card};border:1px solid ${COLORS.border};border-radius:12px;">
+          <tr>
+            <td style="padding:28px 32px;background:${COLORS.primary};border-radius:12px 12px 0 0;">
+              <p style="margin:0 0 6px;font-family:${SANS};font-size:11px;letter-spacing:2px;text-transform:uppercase;color:${COLORS.accent};">Reserva confirmada</p>
+              <p style="margin:0;font-family:${SERIF};font-size:22px;color:${COLORS.primaryForeground};">Panel de la posada</p>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:32px;">
+              <h1 style="margin:0 0 12px;font-family:${SERIF};font-size:26px;line-height:1.25;color:${COLORS.foreground};">Nueva reserva en ${escapeHtml(booking.roomName)}</h1>
+              <p style="margin:0 0 24px;font-family:${SANS};font-size:15px;line-height:1.6;color:${COLORS.muted};">El pago fue aprobado y las fechas quedaron bloqueadas en el calendario.</p>
+
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 28px;">
+                ${summaryRow("Llegada", checkIn)}
+                ${summaryRow("Salida", checkOut)}
+                ${summaryRow("Noches", String(nights))}
+                ${summaryRow("Total pagado", total)}
+              </table>
+
+              <h2 style="margin:0 0 12px;font-family:${SERIF};font-size:18px;color:${COLORS.foreground};">Datos del huésped</h2>
+              ${guestTable}
+
+              <p style="margin:0;">${actions}</p>
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>`;
+
+  const text = [
+    `Nueva reserva en ${booking.roomName}`,
+    "El pago fue aprobado y las fechas quedaron bloqueadas en el calendario.",
+    "",
+    `Llegada: ${checkIn}`,
+    `Salida: ${checkOut}`,
+    `Noches: ${nights}`,
+    `Total pagado: ${total}`,
+    "",
+    "Datos del huésped",
+    `Huésped: ${booking.guestName}`,
+    `Correo: ${booking.guestEmail}`,
+    ...(booking.guestPhone ? [`Teléfono: ${booking.guestPhone}`] : []),
+    "",
+    `Panel de reservas: ${adminUrl}`,
+    ...(whatsappUrl ? [`WhatsApp del huésped: ${whatsappUrl}`] : []),
+  ].join("\n");
+
+  return { html, text };
+}

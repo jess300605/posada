@@ -3,7 +3,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { env } from "../env";
 import { markEmailSent } from "../wompi/store";
 import type { EmailKind, PaymentIssue, StoredBooking } from "../wompi/webhook";
-import { escapeHtml, renderBookingConfirmationEmail } from "./booking-confirmation";
+import { escapeHtml, renderBookingConfirmationEmail, renderHostBookingEmail } from "./booking-confirmation";
 
 /** Envía un correo con Resend. Devuelve null si salió bien, o el texto del error. */
 export async function sendEmail(input: {
@@ -32,10 +32,6 @@ export async function sendEmail(input: {
   }
 }
 
-function money(value: string | number, currency: string) {
-  return `${currency} ${Number(value).toFixed(2)}`;
-}
-
 export function createBookingEmailSender(db: SupabaseClient) {
   return async (booking: StoredBooking): Promise<Array<{ kind: EmailKind; error: string | null }>> => {
     const site = env("SITE_URL").replace(/\/$/, "");
@@ -49,17 +45,12 @@ export function createBookingEmailSender(db: SupabaseClient) {
       text: confirmation.text,
     });
 
-    const summary = `
-      <p><strong>${escapeHtml(booking.roomName)}</strong><br>
-      Llegada: ${escapeHtml(booking.checkIn)}<br>
-      Salida: ${escapeHtml(booking.checkOut)}<br>
-      Total pagado: ${escapeHtml(money(booking.total, booking.currency))}</p>`;
-
+    const hostMessage = renderHostBookingEmail(booking, `${site}/admin`);
     const hostError = await sendEmail({
       to: env("HOST_EMAIL"),
       subject: `Nueva reserva: ${booking.roomName} (${booking.checkIn})`,
-      html: `<h2>Nueva reserva confirmada</h2>${summary}
-        <p>Huésped: ${escapeHtml(booking.guestName)} (${escapeHtml(booking.guestEmail)})</p>`,
+      html: hostMessage.html,
+      text: hostMessage.text,
     });
 
     if (!guestError) await markEmailSent(db, booking.id, "guest_confirmation");
