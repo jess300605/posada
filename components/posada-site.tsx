@@ -10,7 +10,7 @@ import { SharedArea } from "@/components/shared-area";
 import "@/components/room-grid.css";
 
 import { WHATSAPP_URL as wa } from "@/lib/contact";
-const navLinks = [["Inicio", "/"], ["Habitaciones", "/#habitaciones"], ["Galería", "/#galeria"], ["Ubicación", "/#ubicacion"], ["Políticas", "/#politicas"], ["Contacto", "/#contacto"]];
+const navLinks = [["Inicio", "/"], ["Habitaciones", "/habitaciones"], ["Galería", "/galeria"], ["Ubicación", "/ubicacion"], ["Políticas", "/politicas"], ["Contacto", "/contacto"]];
 
 export function SiteHeader() {
   const [open, setOpen] = useState(false);
@@ -63,5 +63,5 @@ export function FinalCta() {
 }
 
 export function SiteFooter() {
-  return <footer className="footer" id="contacto"><div className="footer-main"><div><Link href="/" className="brand footer-brand"><span className="brand-mark">h.</span><span>Posada <em>El Hojuiste</em></span></Link><p>Un refugio cálido para vivir<br/>El Salvador desde el corazón.</p></div><div className="footer-contact"><span className="eyebrow">Aquí estamos</span><a href="tel:+50370000000">+503 7000 0000</a><a href="mailto:hola@elhojuiste.com">hola@elhojuiste.com</a><span>Ruta de las Flores, El Salvador</span></div><div className="footer-links"><span className="eyebrow">Enlaces</span><a href="/politicas">Políticas de estadía</a><a href="/#politicas">Términos y condiciones</a><a href="/politicas">Privacidad</a></div><a className="footer-wa" href={wa} target="_blank" rel="noreferrer">Hablemos por WhatsApp <ArrowUpRight size={16}/></a></div><div className="footer-bottom"><span>© 2025 Posada El Hojuiste. Hecho con cariño en El Salvador.</span><span>Hospitalidad con raíces.</span></div><a className="floating-wa" href={wa} target="_blank" rel="noreferrer" aria-label="Escríbenos por WhatsApp"><span>WhatsApp</span><ArrowUpRight size={18}/></a></footer>;
+  return <footer className="footer" id="contacto"><div className="footer-main"><div><Link href="/" className="brand footer-brand"><span className="brand-mark">h.</span><span>Posada <em>El Hojuiste</em></span></Link><p>Un refugio cálido para vivir<br/>El Salvador desde el corazón.</p></div><div className="footer-contact"><span className="eyebrow">Aquí estamos</span><a href="tel:+50370000000">+503 7000 0000</a><a href="mailto:hola@elhojuiste.com">hola@elhojuiste.com</a><span>Ruta de las Flores, El Salvador</span></div><div className="footer-links"><span className="eyebrow">Enlaces</span><a href="/habitaciones">Habitaciones</a><a href="/galeria">Galería</a><a href="/politicas">Políticas de estadía</a></div><a className="footer-wa" href={wa} target="_blank" rel="noreferrer">Hablemos por WhatsApp <ArrowUpRight size={16}/></a></div><div className="footer-bottom"><span>© 2025 Posada El Hojuiste. Hecho con cariño en El Salvador.</span><span>Hospitalidad con raíces.</span></div><a className="floating-wa" href={wa} target="_blank" rel="noreferrer" aria-label="Escríbenos por WhatsApp"><span>WhatsApp</span><ArrowUpRight size={18}/></a></footer>;
 }
