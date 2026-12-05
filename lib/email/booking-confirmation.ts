@@ -80,7 +80,7 @@ function formatTotal(total: string | number, currency: string) {
 function logoImage(baseUrl: string) {
   try {
     const src = `${new URL(baseUrl).origin}/images/logo-simbolo-claro.png`;
-    return `<img src="${escapeHtml(src)}" alt="Posada El Hojuiste" width="42" height="56" style="display:block;border:0;margin:0 0 14px;width:42px;height:56px;font-family:${SANS};font-size:14px;color:${COLORS.primaryForeground};">`;
+    return `<img src="${escapeHtml(src)}" alt="Posada El Hojuiste" width="48" height="64" style="display:block;border:0;margin:0;width:48px;height:64px;font-family:${SANS};font-size:14px;color:${COLORS.primaryForeground};">`;
   } catch {
     return "";
   }
@@ -130,9 +130,17 @@ export function renderBookingConfirmationEmail(booking: StoredBooking, reservati
         <table role="presentation" width="600" cellpadding="0" cellspacing="0" style="width:100%;max-width:600px;background:${COLORS.card};border:1px solid ${COLORS.border};border-radius:12px;">
           <tr>
             <td style="padding:28px 32px;background:${COLORS.primary};border-radius:12px 12px 0 0;">
-              ${logoImage(reservationUrl)}
-              <p style="margin:0 0 6px;font-family:${SANS};font-size:11px;letter-spacing:2px;text-transform:uppercase;color:${COLORS.accent};">Confirmación de reserva</p>
-              <p style="margin:0;font-family:${SERIF};font-size:22px;color:${COLORS.primaryForeground};">Posada El Hojuiste</p>
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
+                <tr>
+                  <td valign="middle" align="left">
+                    <p style="margin:0 0 6px;font-family:${SANS};font-size:11px;letter-spacing:2px;text-transform:uppercase;color:${COLORS.accent};">Confirmación de reserva</p>
+                    <p style="margin:0;font-family:${SERIF};font-size:22px;color:${COLORS.primaryForeground};">Posada El Hojuiste</p>
+                  </td>
+                  <td valign="middle" align="right" width="48" style="width:48px;padding-left:16px;">
+                    ${logoImage(reservationUrl)}
+                  </td>
+                </tr>
+              </table>
             </td>
           </tr>
           <tr>
@@ -243,9 +251,17 @@ export function renderHostBookingEmail(booking: StoredBooking, adminUrl: string)
         <table role="presentation" width="600" cellpadding="0" cellspacing="0" style="width:100%;max-width:600px;background:${COLORS.card};border:1px solid ${COLORS.border};border-radius:12px;">
           <tr>
             <td style="padding:28px 32px;background:${COLORS.primary};border-radius:12px 12px 0 0;">
-              ${logoImage(adminUrl)}
-              <p style="margin:0 0 6px;font-family:${SANS};font-size:11px;letter-spacing:2px;text-transform:uppercase;color:${COLORS.accent};">Reserva confirmada</p>
-              <p style="margin:0;font-family:${SERIF};font-size:22px;color:${COLORS.primaryForeground};">Panel de la posada</p>
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
+                <tr>
+                  <td valign="middle" align="left">
+                    <p style="margin:0 0 6px;font-family:${SANS};font-size:11px;letter-spacing:2px;text-transform:uppercase;color:${COLORS.accent};">Reserva confirmada</p>
+                    <p style="margin:0;font-family:${SERIF};font-size:22px;color:${COLORS.primaryForeground};">Panel de la posada</p>
+                  </td>
+                  <td valign="middle" align="right" width="48" style="width:48px;padding-left:16px;">
+                    ${logoImage(adminUrl)}
+                  </td>
+                </tr>
+              </table>
             </td>
           </tr>
           <tr>
