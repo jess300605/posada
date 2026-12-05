@@ -71,6 +71,21 @@ function formatTotal(total: string | number, currency: string) {
   return `${currency} ${Number(total).toFixed(2)}`;
 }
 
+/**
+ * Logo (símbolo en color crema) para la franja verde del correo. La imagen vive en
+ * public/images y se sirve desde el mismo dominio de las direcciones del correo
+ * (SITE_URL). Si la dirección no es válida, el correo se envía sin logo.
+ * No renombres el archivo: los correos ya enviados dejarían de mostrarlo.
+ */
+function logoImage(baseUrl: string) {
+  try {
+    const src = `${new URL(baseUrl).origin}/images/logo-simbolo-claro.png`;
+    return `<img src="${escapeHtml(src)}" alt="Posada El Hojuiste" width="42" height="56" style="display:block;border:0;margin:0 0 14px;width:42px;height:56px;font-family:${SANS};font-size:14px;color:${COLORS.primaryForeground};">`;
+  } catch {
+    return "";
+  }
+}
+
 function summaryRow(label: string, value: string) {
   return `<tr>
     <td style="padding:12px 0;border-bottom:1px solid ${COLORS.border};font-family:${SANS};font-size:14px;color:${COLORS.muted};">${escapeHtml(label)}</td>
@@ -115,6 +130,7 @@ export function renderBookingConfirmationEmail(booking: StoredBooking, reservati
         <table role="presentation" width="600" cellpadding="0" cellspacing="0" style="width:100%;max-width:600px;background:${COLORS.card};border:1px solid ${COLORS.border};border-radius:12px;">
           <tr>
             <td style="padding:28px 32px;background:${COLORS.primary};border-radius:12px 12px 0 0;">
+              ${logoImage(reservationUrl)}
               <p style="margin:0 0 6px;font-family:${SANS};font-size:11px;letter-spacing:2px;text-transform:uppercase;color:${COLORS.accent};">Confirmación de reserva</p>
               <p style="margin:0;font-family:${SERIF};font-size:22px;color:${COLORS.primaryForeground};">Posada El Hojuiste</p>
             </td>
@@ -227,6 +243,7 @@ export function renderHostBookingEmail(booking: StoredBooking, adminUrl: string)
         <table role="presentation" width="600" cellpadding="0" cellspacing="0" style="width:100%;max-width:600px;background:${COLORS.card};border:1px solid ${COLORS.border};border-radius:12px;">
           <tr>
             <td style="padding:28px 32px;background:${COLORS.primary};border-radius:12px 12px 0 0;">
+              ${logoImage(adminUrl)}
               <p style="margin:0 0 6px;font-family:${SANS};font-size:11px;letter-spacing:2px;text-transform:uppercase;color:${COLORS.accent};">Reserva confirmada</p>
               <p style="margin:0;font-family:${SERIF};font-size:22px;color:${COLORS.primaryForeground};">Panel de la posada</p>
             </td>
