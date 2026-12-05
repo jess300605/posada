@@ -6,6 +6,7 @@
  * están en lib/pricing.ts para que un cambio de tarifa no viva en el cliente.
  *
  * Una noche usa la tarifa de temporada si start_date <= noche <= end_date.
+ * Sin temporada, una persona paga singleGuestRate y dos o más pagan baseRate.
  * Si dos temporadas cubren la misma noche, el cálculo se detiene: el precio
  * sería ambiguo. Las noches van de check_in inclusive a check_out exclusive.
  */
@@ -86,18 +87,25 @@ function rateForNight(night: string, baseRateCents: number, seasons: SeasonRate[
 export function quoteStay(input: {
   checkIn: string;
   checkOut: string;
+  guests: number;
   baseRate: number | string;
+  singleGuestRate: number | string;
   cleaningFee: number | string;
   seasons?: SeasonRate[];
 }): PriceQuote {
+  if (!Number.isInteger(input.guests) || input.guests < 1) throw new Error("invalid_guests");
   const nights = enumerateNights(input.checkIn, input.checkOut);
   const baseRateCents = toCents(input.baseRate);
+  const singleGuestRateCents = toCents(input.singleGuestRate);
   const cleaningFeeCents = toCents(input.cleaningFee);
-  if (baseRateCents < 0 || cleaningFeeCents < 0) throw new Error("invalid_amount");
+  if (baseRateCents < 0 || singleGuestRateCents < 0 || cleaningFeeCents < 0) {
+    throw new Error("invalid_amount");
+  }
 
+  const fallbackRateCents = input.guests === 1 ? singleGuestRateCents : baseRateCents;
   const nightly = nights.map((date) => ({
     date,
-    rate: fromCents(rateForNight(date, baseRateCents, input.seasons ?? [])),
+    rate: fromCents(rateForNight(date, fallbackRateCents, input.seasons ?? [])),
   }));
   const subtotalCents = nightly.reduce((sum, night) => sum + toCents(night.rate), 0);
   const tourismFeeCents = percent(subtotalCents, TOURISM_BASIS_POINTS);

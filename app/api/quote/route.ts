@@ -25,8 +25,16 @@ export async function GET(request: Request) {
   const room = await loadRoom(db, slug);
   if (!room) return NextResponse.json({ error: "room_not_found" }, { status: 404 });
 
+  const guests = Number(q.get("guests") ?? "2");
+  if (!Number.isInteger(guests) || guests < 1 || guests > room.capacity) {
+    return NextResponse.json(
+      { error: "too_many_guests", message: `Esta habitación admite de 1 a ${room.capacity} huéspedes.` },
+      { status: 422 },
+    );
+  }
+
   try {
-    const quote = await loadQuote(db, room, checkIn, checkOut);
+    const quote = await loadQuote(db, room, checkIn, checkOut, guests);
     return NextResponse.json({ quote }, { headers: { "cache-control": "no-store" } });
   } catch {
     return NextResponse.json({ error: "pricing_failed" }, { status: 422 });

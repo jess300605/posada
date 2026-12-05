@@ -4,6 +4,8 @@ import { createClient } from "@/lib/supabase/server";
 
 export type AdminStatus = "anonymous" | "forbidden" | "admin";
 
+export type AdminActionResult = { ok: boolean; message: string };
+
 /** Verifica la sesión del visitante y si su cuenta está en la tabla admins. */
 export async function getAdminStatus(): Promise<AdminStatus> {
   const supabase = await createClient();
