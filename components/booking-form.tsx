@@ -71,7 +71,7 @@ export function BookingForm({ rooms }: { rooms: RoomListing[] }) {
     setQuoteError(null);
     if (!datesFilled || dateProblem) return;
     const controller = new AbortController();
-    fetch(`/api/quote?room=${encodeURIComponent(room)}&checkIn=${checkIn}&checkOut=${checkOut}`, { signal: controller.signal })
+    fetch(`/api/quote?room=${encodeURIComponent(room)}&checkIn=${checkIn}&checkOut=${checkOut}&guests=${guests}`, { signal: controller.signal })
       .then(async (r) => {
         const d = await r.json();
         if (r.ok) setQuote(d.quote);
@@ -79,7 +79,7 @@ export function BookingForm({ rooms }: { rooms: RoomListing[] }) {
       })
       .catch(() => {});
     return () => controller.abort();
-  }, [room, checkIn, checkOut, datesFilled, dateProblem]);
+  }, [room, checkIn, checkOut, guests, datesFilled, dateProblem]);
 
   const canContinue = datesFilled && Boolean(quote) && !dateProblem && !busy;
   const canSubmit = step === 2 && Boolean(quote) && !dateProblem && !busy;

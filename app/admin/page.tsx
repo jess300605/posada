@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { AdminNav } from "@/components/admin/admin-nav";
 import { BookingsTable } from "@/components/admin/bookings-table";
 import { SignOutButton } from "@/components/admin/sign-out-button";
 import { getAdminStatus, listBookings } from "@/lib/admin";
@@ -28,7 +29,10 @@ export default async function AdminPage() {
           <p className="adm-eyebrow">Posada El Hojuiste</p>
           <h1>Panel de reservas</h1>
         </div>
-        <SignOutButton />
+        <div className="adm-header-actions">
+          <AdminNav />
+          <SignOutButton />
+        </div>
       </header>
       <BookingsTable bookings={bookings} />
     </main>

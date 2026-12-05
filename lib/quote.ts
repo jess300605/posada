@@ -5,7 +5,9 @@ import { quoteStay, type PriceQuote, type SeasonRate } from "./pricing";
 export type RoomForQuote = {
   id: string;
   name: string;
+  capacity: number;
   base_rate: number | string;
+  single_guest_rate: number | string;
   cleaning_fee: number | string;
   active: boolean;
 };
@@ -13,7 +15,7 @@ export type RoomForQuote = {
 export async function loadRoom(db: SupabaseClient, slug: string): Promise<RoomForQuote | null> {
   const { data } = await db
     .from("rooms")
-    .select("id,name,base_rate,cleaning_fee,active")
+    .select("id,name,capacity,base_rate,single_guest_rate,cleaning_fee,active")
     .eq("slug", slug)
     .maybeSingle();
   return data && data.active ? (data as RoomForQuote) : null;
@@ -25,6 +27,7 @@ export async function loadQuote(
   room: RoomForQuote,
   checkIn: string,
   checkOut: string,
+  guests: number,
 ): Promise<PriceQuote> {
   const { data: rates } = await db
     .from("rates")
@@ -40,7 +43,9 @@ export async function loadQuote(
   return quoteStay({
     checkIn,
     checkOut,
+    guests,
     baseRate: room.base_rate,
+    singleGuestRate: room.single_guest_rate,
     cleaningFee: room.cleaning_fee,
     seasons,
   });

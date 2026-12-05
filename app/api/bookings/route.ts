@@ -65,6 +65,12 @@ export async function POST(request: Request) {
   if (!room) {
     return NextResponse.json({ error: "room_not_found" }, { status: 404 });
   }
+  if (input.guests > room.capacity) {
+    return NextResponse.json(
+      { error: "too_many_guests", message: `Esta habitación admite hasta ${room.capacity} huéspedes.` },
+      { status: 422 },
+    );
+  }
 
   // Límite de reservas pendientes por correo (evita bloquear fechas sin pagar).
   const { count } = await db
@@ -83,7 +89,7 @@ export async function POST(request: Request) {
   // Precio SIEMPRE calculado aquí; se ignora cualquier monto del navegador.
   let quote;
   try {
-    quote = await loadQuote(db, room, input.checkIn, input.checkOut);
+    quote = await loadQuote(db, room, input.checkIn, input.checkOut, input.guests);
   } catch {
     return NextResponse.json({ error: "pricing_failed" }, { status: 422 });
   }

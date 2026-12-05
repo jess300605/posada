@@ -10,7 +10,7 @@ export const rooms = [
   {
     slug: "casa-del-cafe",
     name: "Casa del Café",
-    guests: 4,
+    guests: 3,
     features: ["Cuarto privado", "Baño privado", "Sala privada", "Aire acondicionado", "Muebles incluidos"],
     image: "https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=1200&q=85",
     description: "Un apartamento independiente con su propio cuarto, baño y sala, con aire acondicionado y muebles cómodos. Comparte con el otro apartamento la refrigeradora, el lavadero y la hamaca.",
