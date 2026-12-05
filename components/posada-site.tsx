@@ -4,9 +4,10 @@ import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
 import { ArrowDown, ArrowRight, ArrowUpRight, Coffee, Heart, Menu, ShieldCheck, Sparkles, Star, X } from "lucide-react";
-import { heroImages, recommendations, reviews } from "@/lib/data";
+import { heroImages, reviews } from "@/lib/data";
 import type { RoomListing } from "@/lib/rooms";
 import { SharedArea } from "@/components/shared-area";
+import { LocalShowcase } from "@/components/local-showcase";
 import "@/components/room-grid.css";
 
 import { WHATSAPP_URL as wa } from "@/lib/contact";
@@ -51,7 +52,7 @@ export function RoomsSection({ rooms }: { rooms: RoomListing[] }) {
 }
 
 export function LocalSection() {
-  return <section className="local-section" id="ubicacion"><div className="local-image"><Image src="https://images.unsplash.com/photo-1470252649378-9c29740c9fa8?auto=format&fit=crop&w=1400&q=85" alt="Paisaje montañoso al amanecer en El Salvador" fill sizes="(max-width: 760px) 100vw, 50vw" loading="lazy"/><div className="image-stamp">CERCA, AUTÉNTICO<br/><strong>SIEMPRE LOCAL</strong></div></div><div className="local-copy"><span className="eyebrow">El Salvador, sin prisa</span><h2>Vive como<br/><em>un local.</em></h2><p>Los mejores recuerdos empiezan con una buena recomendación. Estos son algunos de nuestros lugares favoritos.</p><div className="recommendations">{recommendations.map(item => <article className="recommendation" key={item.title}><span className="recommendation-number">{item.icon}</span><div><span>{item.type}</span><h3>{item.title}</h3><p>{item.detail}</p></div><ArrowUpRight size={17}/></article>)}</div><a href="#ubicacion" className="text-link">Conoce nuestros alrededores <ArrowRight size={15}/></a></div></section>;
+  return <LocalShowcase/>;
 }
 
 export function ReviewsSection() {
