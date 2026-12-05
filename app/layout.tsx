@@ -7,7 +7,7 @@ export const metadata: Metadata = {
   title: 'Posada El Hojuiste | Un refugio en El Salvador',
   description: 'Descubre Posada El Hojuiste: una posada boutique en El Salvador, entre jardines, café salvadoreño y hospitalidad local. Reserva directo y ahorra.',
   generator: 'v0.app',
-  icons: { icon: '/icon.svg', apple: '/apple-icon.png' },
+  icons: { icon: '/icon.png', apple: '/apple-icon.png' },
 }
 
 export const viewport: Viewport = {

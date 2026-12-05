@@ -16,7 +16,7 @@ const navLinks = [["Inicio", "/"], ["Habitaciones", "/habitaciones"], ["Galería
 export function SiteHeader() {
   const [open, setOpen] = useState(false);
   return <header className="site-header"><div className="header-inner">
-    <Link href="/" className="brand" aria-label="Posada El Hojuiste, inicio"><span className="brand-mark">h.</span><span>Posada <em>El Hojuiste</em></span></Link>
+    <Link href="/" className="brand" aria-label="Posada El Hojuiste, inicio"><img src="/images/logo-simbolo.png" alt="" width={33} height={44} style={{ height: 44, width: "auto", display: "block" }} /><span>Posada <em>El Hojuiste</em></span></Link>
     <nav className="desktop-nav" aria-label="Navegación principal">{navLinks.map(([label, href]) => <a key={label} href={href}>{label}</a>)}</nav>
     <a className="header-cta" href="/reservar">Reserva tu estadía <ArrowUpRight size={15}/></a>
     <button className="mobile-menu" aria-label={open ? "Cerrar menú" : "Abrir menú"} aria-expanded={open} onClick={() => setOpen(!open)}>{open ? <X/> : <Menu/>}</button>
