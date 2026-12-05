@@ -18,10 +18,34 @@ export const rooms = [
 ];
 
 export const recommendations = [
-  { type: "A la mesa", title: "Comedor La Casona", detail: "Cocina salvadoreña de temporada", icon: "01" },
-  { type: "Recién hecho", title: "Panadería El Trigal", detail: "Pan dulce y café de la zona", icon: "02" },
-  { type: "A cielo abierto", title: "Mirador de la Cruz", detail: "Atardeceres sobre el valle", icon: "03" },
-  { type: "Con guía local", title: "Ruta del café", detail: "Fincas, historias y una buena taza", icon: "04" },
+  {
+    category: "A la mesa",
+    title: "Restaurante El Harlequín",
+    detail: "Pide el gallo en chicha o quédate al postre tempura de la casa en su terraza.",
+    mapsUrl: "https://www.google.com/maps/search/?api=1&query=Restaurante+El+Harlequin+Suchitoto+El+Salvador",
+    image: "/images/suchitoto-01.jpg",
+  },
+  {
+    category: "Café y comedor",
+    title: "Museo Café — Centro Arte para la Paz",
+    detail: "Ve temprano por un desayuno típico con café recién hecho en su patio colonial.",
+    mapsUrl: "https://www.google.com/maps/search/?api=1&query=Centro+Arte+para+la+Paz+Suchitoto+El+Salvador",
+    image: "/images/suchitoto-02.jpg",
+  },
+  {
+    category: "Paisaje e historia",
+    title: "Casa Museo Alejandro Cotto",
+    detail: "Recorre sus jardines hasta el mirador empedrado a media tarde para ver el lago.",
+    mapsUrl: "https://www.google.com/maps/search/?api=1&query=Casa+Museo+Alejandro+Cotto+Suchitoto+El+Salvador",
+    image: "/images/suchitoto-03.jpg",
+  },
+  {
+    category: "Sobre el agua",
+    title: "Lago Suchitlán",
+    detail: "Toma un paseo en lancha al caer la tarde para ver aves y el reflejo del cerro.",
+    mapsUrl: "https://www.google.com/maps/search/?api=1&query=Lago+Suchitlan+Suchitoto+El+Salvador",
+    image: "/images/suchitoto-04.jpg",
+  },
 ];
 
 export const reviews = [
